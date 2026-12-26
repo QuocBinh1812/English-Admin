@@ -33,6 +33,13 @@ code { font-family: Consolas, monospace; font-size: 12px; color: #57534e; }
 .sidebar nav a.active { background: var(--brand); color: #fff; }
 .learner { margin-top: auto; padding: 8px 10px; font-size: 13px; color: #a8a29e; text-decoration: none; }
 .learner:hover { color: #fff; }
+.account { display: grid; justify-items: start; padding: 0 10px; font-size: 13px; color: #a8a29e; }
+.account span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account button { padding: 0; color: #d6d3d1; }
+.account button:hover { color: #fff; }
+
+.login { display: grid; place-items: center; min-height: 100vh; padding: 20px; }
+.login .panel { width: min(360px, 100%); }
 
 .content { min-width: 0; padding: 24px 20px 48px; }
 

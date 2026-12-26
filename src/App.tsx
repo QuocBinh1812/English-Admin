@@ -1,5 +1,6 @@
 import { useSyncExternalStore, type ComponentType } from "react";
 import { LEARNER } from "./lib";
+import { signOut } from "./session";
 import { ExamsPage } from "./pages/exams";
 import { GamesPage } from "./pages/games";
 import { LessonsPage } from "./pages/lessons";
@@ -64,7 +65,8 @@ function currentPath() {
   return window.location.hash.replace(/^#\/?/, "") || "overview";
 }
 
-export function App() {
+/** `email` is null when running on the dev token, where there is nothing to sign out of. */
+export function App({ email }: { email: string | null }) {
   const path = useSyncExternalStore(subscribe, currentPath);
   const route = ROUTES.find((item) => item.path === path) ?? ROUTES[0];
   const Page = route.page;
@@ -91,6 +93,14 @@ export function App() {
         <a className="learner" href={LEARNER} target="_blank" rel="noreferrer">
           Mở trang học viên ↗
         </a>
+        {email && (
+          <div className="account">
+            <span title={email}>{email}</span>
+            <button type="button" className="ghost" onClick={signOut}>
+              Đăng xuất
+            </button>
+          </div>
+        )}
       </aside>
       <main className="content">
         <Page key={route.path} />

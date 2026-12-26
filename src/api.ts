@@ -1,3 +1,6 @@
+import { API } from "./env";
+import { accessToken } from "./session";
+
 export class ApiError extends Error {
   status: number;
   code: string;
@@ -9,16 +12,15 @@ export class ApiError extends Error {
   }
 }
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:4000/api/v1";
-const TOKEN = import.meta.env.VITE_AUTH_TOKEN || "dev-admin-token-change-me";
 
 async function request<T>(path: string, method: string, body?: unknown): Promise<T> {
+  const token = accessToken();
   const res = await fetch(`${API}${path}`, {
     method,
     headers: {
       Accept: "application/json",
       "Content-Type": "application/json",
-      Authorization: `Bearer ${TOKEN}`,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
