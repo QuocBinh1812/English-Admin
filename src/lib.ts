@@ -27,6 +27,32 @@ export function messageOf(error: unknown) {
   return error instanceof ApiError ? error.message : "Không thực hiện được. Hãy thử lại.";
 }
 
+const YOUTUBE_ID = /^[a-zA-Z0-9_-]{11}$/;
+
+/** Video id of a YouTube link, or null. Same rules as youtubeIdFromUrl in the API's admin.service.ts. */
+export function youtubeIdFromUrl(input: string): string | null {
+  const value = input.trim();
+  if (YOUTUBE_ID.test(value)) return value;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+  const host = url.hostname.replace(/^www\./, "");
+  const parts = url.pathname.split("/").filter(Boolean);
+  let id: string | undefined;
+  if (host === "youtu.be") {
+    id = parts[0];
+  } else if (host === "youtube.com" || host === "m.youtube.com" || host === "music.youtube.com") {
+    const query = url.searchParams.get("v");
+    if (query && YOUTUBE_ID.test(query)) return query;
+    const marker = parts.findIndex((part) => part === "embed" || part === "shorts" || part === "live");
+    id = marker >= 0 ? parts[marker + 1] : undefined;
+  }
+  return id && YOUTUBE_ID.test(id) ? id : null;
+}
+
 export function clockToSec(value: string): number | null {
   const text = value.trim();
   if (/^\d+(\.\d+)?$/.test(text)) return Number(text);

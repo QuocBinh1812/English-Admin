@@ -11,6 +11,7 @@ import {
   fold,
   messageOf,
   secToClock,
+  youtubeIdFromUrl,
   type Accent,
   type CefrLevel,
   type Difficulty,
@@ -246,6 +247,15 @@ export function LessonsPage() {
   );
 }
 
+function toLineDrafts(lines: LessonLine[]): LineDraft[] {
+  return lines.map((line) => ({
+    start: secToClock(line.startSec),
+    end: secToClock(line.endSec),
+    text: line.text,
+    translationVi: line.translationVi,
+  }));
+}
+
 function LessonEditor({
   detail,
   topics,
@@ -271,14 +281,9 @@ function LessonEditor({
   const [methods, setMethods] = useState<LearningMethod[]>(detail?.methods ?? ["dictation", "shadowing"]);
   const [accent, setAccent] = useState<Accent>(detail?.accent ?? "us");
   const [isPro, setIsPro] = useState(detail?.isPro ?? false);
-  const [lines, setLines] = useState<LineDraft[]>(
-    (detail?.lines ?? []).map((line) => ({
-      start: secToClock(line.startSec),
-      end: secToClock(line.endSec),
-      text: line.text,
-      translationVi: line.translationVi,
-    })),
-  );
+  const [lines, setLines] = useState<LineDraft[]>(toLineDrafts(detail?.lines ?? []));
+  /** Video the sentences were taken from; they must not be saved against another one. */
+  const [linesVideo, setLinesVideo] = useState<string | null>(detail?.youtubeId ?? null);
   const [notice, setNotice] = useState(
     detail && !detail.youtubeId
       ? "Bài này chưa có video, câu luyện được tạo tự động. Dán link YouTube và bấm Lấy câu để gắn video."
@@ -291,6 +296,7 @@ function LessonEditor({
     if (!title.trim() && data.title) setTitle(data.title);
     if (!description.trim() && data.author) setDescription(data.author);
     setLines(toDrafts(data.lines));
+    setLinesVideo(data.youtubeId);
     setNotice(captionNotice(data));
   }
 
@@ -369,14 +375,17 @@ function LessonEditor({
       let nextTitle = title.trim();
       let nextDescription = description.trim();
       let nextLines = lines;
+      let nextLinesVideo = linesVideo;
       if (!slug && !nextLines.some((line) => line.text.trim())) {
         const data = await apiSend<YoutubePreview>("/admin/youtube/preview", "POST", { url: youtubeUrl });
         if (!nextTitle && data.title) nextTitle = data.title;
         if (!nextDescription && data.author) nextDescription = data.author;
         nextLines = toDrafts(data.lines);
+        nextLinesVideo = data.youtubeId;
         setTitle(nextTitle);
         setDescription(nextDescription);
         setLines(nextLines);
+        setLinesVideo(nextLinesVideo);
       }
       if (!nextTitle) {
         throw new ApiError(400, "missing_title", "Không lấy được tên video. Hãy điền tên rồi lưu lại.");
@@ -394,6 +403,10 @@ function LessonEditor({
           }
           return { startSec, endSec, text: line.text.trim(), translationVi: line.translationVi.trim() };
         });
+      const videoId = youtubeIdFromUrl(youtubeUrl);
+      if (parsed.length && nextLinesVideo && videoId && videoId !== nextLinesVideo) {
+        throw new ApiError(400, "stale_lines", "Bạn đã đổi video nhưng các câu vẫn của video cũ. Bấm Lấy câu rồi lưu lại.");
+      }
       const body = {
         youtubeUrl: youtubeUrl.trim() || undefined,
         title: nextTitle,
@@ -405,7 +418,8 @@ function LessonEditor({
         methods,
         accent,
         isPro,
-        lines: parsed.length ? parsed : undefined,
+        // An existing lesson sends [] too, so the API can refuse it instead of silently keeping the old lines.
+        lines: parsed.length || slug ? parsed : undefined,
       };
       return slug
         ? apiSend<LessonDetail>(`/admin/lessons/${slug}`, "PATCH", body)
@@ -415,6 +429,11 @@ function LessonEditor({
       client.setQueryData(["admin", "lesson", saved.slug], saved);
       await client.invalidateQueries({ queryKey: ["admin", "lessons"] });
       await client.invalidateQueries({ queryKey: ["admin", "topics"] });
+      if (!lines.some((line) => line.text.trim()) && saved.lines.length) {
+        // The API fetched the sentences of the new video.
+        setLines(toLineDrafts(saved.lines));
+        setLinesVideo(saved.youtubeId);
+      }
       setError("");
       setNotice("Đã lưu.");
       if (!slug) onSaved(saved.slug);
