@@ -111,10 +111,36 @@ interface VocabRow {
   ipa: string;
   meaning: string;
   example: string;
+  exampleVi: string;
   topic: string;
   level: CefrLevel;
+  pos: string;
+  definition: string;
+  emoji: string;
+  deck: string;
+  group: string;
   savedBy: number;
 }
+
+const deckOptions = [
+  { value: "", label: "Không, chỉ theo chủ đề" },
+  { value: "common-1000", label: "1000 từ tiếng Anh thông dụng" },
+  { value: "talk", label: "Mẫu câu giao tiếp" },
+  { value: "lesson", label: "Từ học viên lưu từ bài học" },
+];
+
+const posOptions = [
+  { value: "", label: "Chưa ghi" },
+  { value: "noun", label: "Danh từ" },
+  { value: "verb", label: "Động từ" },
+  { value: "adjective", label: "Tính từ" },
+  { value: "adverb", label: "Trạng từ" },
+  { value: "preposition", label: "Giới từ" },
+  { value: "conjunction", label: "Liên từ" },
+  { value: "pronoun", label: "Đại từ" },
+  { value: "number", label: "Số từ" },
+  { value: "phrase", label: "Mẫu câu" },
+];
 
 const vocab: CrudConfig<VocabRow> = {
   title: "Từ vựng",
@@ -140,18 +166,43 @@ const vocab: CrudConfig<VocabRow> = {
     { name: "ipa", label: "Phiên âm IPA", placeholder: "/ˈwɜːd/" },
     { name: "meaning", label: "Nghĩa tiếng Việt", required: true },
     { name: "example", label: "Câu ví dụ", kind: "textarea" },
+    { name: "exampleVi", label: "Dịch câu ví dụ", kind: "textarea", hint: "Có bản dịch và dài 4 đến 9 từ thì câu được dùng trong trò Mèo Qua Đầm Sen." },
     { name: "topic", label: "Chủ đề", required: true, placeholder: "vd: Du lịch" },
     { name: "level", label: "Trình độ", kind: "select", options: levelOptions },
+    { name: "pos", label: "Loại từ", kind: "select", options: posOptions },
+    { name: "definition", label: "Định nghĩa tiếng Anh", kind: "textarea", hint: "Viết ngắn, dễ hiểu và không dùng lại chính từ đó." },
+    { name: "emoji", label: "Hình (emoji)", placeholder: "🍎", hint: "Để trống nếu không có hình hợp." },
+    { name: "deck", label: "Bộ thẻ", kind: "select", options: deckOptions },
+    { name: "group", label: "Nhóm trong bộ thẻ", placeholder: "vd: Ăn uống", hint: "Ghi đúng tên nhóm đang có, hoặc tên mới để tạo nhóm mới. Để trống thì dùng tên chủ đề." },
   ],
-  empty: () => ({ word: "", ipa: "", meaning: "", example: "", topic: "", level: "A2" }),
-  toDraft: (row) => ({ word: row.word, ipa: row.ipa, meaning: row.meaning, example: row.example, topic: row.topic, level: row.level }),
+  empty: () => ({ word: "", ipa: "", meaning: "", example: "", exampleVi: "", topic: "", level: "A2", pos: "", definition: "", emoji: "", deck: "", group: "" }),
+  toDraft: (row) => ({
+    word: row.word,
+    ipa: row.ipa,
+    meaning: row.meaning,
+    example: row.example,
+    exampleVi: row.exampleVi,
+    topic: row.topic,
+    level: row.level,
+    pos: row.pos,
+    definition: row.definition,
+    emoji: row.emoji,
+    deck: row.deck,
+    group: row.group,
+  }),
   toBody: (draft) => ({
     word: draft.word,
     ipa: draft.ipa,
     meaning: draft.meaning,
     example: draft.example,
+    exampleVi: draft.exampleVi,
     topic: draft.topic,
     level: draft.level,
+    pos: draft.pos,
+    definition: draft.definition,
+    emoji: draft.emoji,
+    deck: draft.deck,
+    group: draft.group,
   }),
 };
 

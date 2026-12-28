@@ -98,8 +98,8 @@ export function GamesPage() {
   return (
     <>
       <PageHeader
-        title="Trò chơi"
-        lead="Soạn các bài của trò Bài học tương tác: câu ghép ô chữ, hội thoại và chủ đề từ vựng cho câu chọn nghĩa. Xem báo cáo của học viên và số liệu chơi."
+        title="Nhiệm vụ"
+        lead="Soạn các bài trong lộ trình ở trang Nhiệm vụ: câu ghép ô chữ, hội thoại và chủ đề từ vựng cho câu chọn nghĩa. Xem báo cáo của học viên và số liệu."
       >
         <div className="tabs">
           {TABS.map((item) => (

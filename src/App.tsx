@@ -3,9 +3,11 @@ import { LEARNER } from "./lib";
 import { signOut } from "./session";
 import { ExamsPage } from "./pages/exams";
 import { GamesPage } from "./pages/games";
+import { LessonTalkPage } from "./pages/lesson-talk";
 import { LessonsPage } from "./pages/lessons";
 import { OverviewPage } from "./pages/overview";
 import { PostsPage } from "./pages/posts";
+import { ShopPage } from "./pages/shop";
 import {
   CollectionsPage,
   PodcastsPage,
@@ -14,6 +16,7 @@ import {
   UsersPage,
   VocabPage,
 } from "./pages/simple";
+import { WritingProposalsPage } from "./pages/writing-proposals";
 
 interface Route {
   path: string;
@@ -38,14 +41,17 @@ const GROUPS: { title: string; routes: Route[] }[] = [
       { path: "podcasts", label: "Podcast", page: PodcastsPage },
       { path: "stories", label: "Truyện", page: StoriesPage },
       { path: "exams", label: "Đề thi", page: ExamsPage },
-      { path: "games", label: "Trò chơi", page: GamesPage },
+      { path: "games", label: "Nhiệm vụ", page: GamesPage },
     ],
   },
   {
     title: "Học viên",
     routes: [
       { path: "users", label: "Người dùng", page: UsersPage },
+      { path: "shop", label: "Cửa hàng", page: ShopPage },
       { path: "posts", label: "Cộng đồng", page: PostsPage },
+      { path: "lesson-talk", label: "Góp ý bài học", page: LessonTalkPage },
+      { path: "writing-proposals", label: "Góp ý câu dịch", page: WritingProposalsPage },
     ],
   },
 ];
